@@ -11,7 +11,7 @@ const peer = {
   username: 'Camille',
 }
 let balance=555,gameVersion=0,latestVideo=null
-let nextVideo='_k9T0PBwkpQ',spins=0
+let nextVideo='ArLHIILEviU',spins=0
 const gallery={owned:[],prices:{stars:350,clouds:600,waves:1000,mesh:1500,blossoms:2200},character:'plain',clicker:'plain'}
 const streams=new Map()
 let companion

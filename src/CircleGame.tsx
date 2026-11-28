@@ -83,11 +83,11 @@ function shuffle(){
   for(let n=cards.length-1;n>0;n--){const i=Math.floor(Math.random()*(n+1));[cards[n],cards[i]]=[cards[i],cards[n]]}
   return cards
 }
-const previewSides = ['DG2DiSWjJyA','_k9T0PBwkpQ'].map(id => videos.find(video => video.id===id)!)
+const previewSides = ['MI4wUkSWrII','ArLHIILEviU'].map(id => videos.find(video => video.id===id)!)
 export function RouletteShortcut({points,open}:{points:number;open:()=>void}){
   function side(video:Video){
     return <span className="previewSide" data-rarity={video.rarity}>
-      <img src={import.meta.env.BASE_URL+'roulette/'+video.id+'.webp'} alt="" loading="lazy"/><Rarity value={video.rarity}/>
+      <img src={cover(video.id)} alt="" loading="lazy"/><Rarity value={video.rarity}/>
     </span>
   }
   return <button className="widgetLink rouletteTile" onClick={open}>
@@ -156,8 +156,7 @@ export function Roulette({game,close}:{game:Game;close:()=>void}){
     if(busy && spin?.index===i && v.rarity==='Légendaire'){
       return <div key={i} className="videoCard legendMystery"><b>?</b><small>Légendaire</small></div>
     }
-    const local=v.creator || previewSides.some(side=>side.id===v.id)
-    const src=local ? import.meta.env.BASE_URL+'roulette/'+v.id+'.webp' : cover(v.id)
+    const src=cover(v.id)
     return <div className="videoCard" key={i}><div className="reelCover"><img key={src} src={src} alt="" onError={e=>{e.currentTarget.hidden=true}}/></div><small><Rarity value={v.rarity}/> · {v.language}</small><strong>{v.title}</strong></div>
   }
   return <dialog className="rouletteDialog" ref={dialog} onClose={e=>{if(e.target===e.currentTarget)close()}} aria-label="Roulette ASMR">

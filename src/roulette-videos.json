@@ -3,7 +3,8 @@
     "id": "nL7g22DIwX8",
     "title": "ASMR Tucking you in, crispy sheets and massage (for when you miss your mom)",
     "language": "Anglais",
-    "rarity": "Épique"
+    "rarity": "Épique",
+    "archived": true
   },
   {
     "id": "6Zt4O2jJOjc",
@@ -35,20 +36,24 @@
     "id": "iQB-0fu5QPs",
     "title": "Mom Comforts You After a Nightmare [ASMR Roleplay]",
     "language": "Anglais",
-    "rarity": "Rare"
+    "rarity": "Rare",
+    "archived": true
   },
   {
     "id": "sDULmmJ-VZc",
     "title": "ASMR Getting You Ready For Bed & Tucking You In ✨ (hair care, skincare, pampering layered sounds)",
     "language": "Anglais",
-    "rarity": "Épique"
+    "rarity": "Épique",
+    "archived": true
   },
   {
     "id": "yA2J2kXGODs",
     "title": "ASMR Your Fairy Godmother Prepares You for Your New Life",
     "language": "Anglais",
     "rarity": "Légendaire",
-    "creator": "Anna Luna ASMR"
+    "creator": "Anna Luna ASMR",
+    "archived": true,
+    "localThumbnail": true
   },
   {
     "id": "YqMJvUEgFLc",
@@ -96,7 +101,9 @@
     "id": "DG2DiSWjJyA",
     "title": "[ASMR💤] 손님! 무릉도원이세요?  | Hair/Head Spa＆Shampoo RP",
     "language": "Coréen",
-    "rarity": "Épique"
+    "rarity": "Épique",
+    "archived": true,
+    "localThumbnail": true
   },
   {
     "id": "YNMl9aIoaeE",
@@ -122,7 +129,8 @@
     "title": "【ASMR/ママ】両耳同時♡ 2人のママが甘やかして寝かしつけ　Mommy/Whispering/RelaxSounds【西園寺メアリ / ななしいんく】",
     "language": "Japonais",
     "rarity": "Légendaire",
-    "creator": "西園寺メアリ / Mary Channel【ななしいんく】"
+    "creator": "西園寺メアリ / Mary Channel【ななしいんく】",
+    "localThumbnail": true
   },
   {
     "id": "mxSUTfPgIts",
@@ -136,19 +144,22 @@
     "title": "한국어ASMR 숲 속,구미호 수면 카페🦊잠이 오는 속삭임의 상황극",
     "language": "Coréen",
     "rarity": "Légendaire",
-    "creator": "윤잉asmr"
+    "creator": "윤잉asmr",
+    "localThumbnail": true
   },
   {
     "id": "3WVYaQ44FSk",
     "title": "ASMR 새해부터 지독한 감기 걸린 친구 돌봐주기 🤒 | 체온계, 쿨시트, 죽, 약, 물수건 소리 등등 | 롤플레이, 상황극 | 한국어 ASMR , ASMR Korean",
     "language": "Coréen",
-    "rarity": "Épique"
+    "rarity": "Épique",
+    "archived": true
   },
   {
     "id": "HXPEXGwQz84",
     "title": "엄마 무릎에 누워서 ASMR 느껴보기 / 시각적 ASMR / 두피마사지 /",
     "language": "Coréen",
-    "rarity": "Rare"
+    "rarity": "Rare",
+    "archived": true
   },
   {
     "id": "ZtZaZvAePO4",
@@ -160,26 +171,103 @@
     "id": "HeCSMKuvmvM",
     "title": "ASMR Rlaxing Sleep Exam💤",
     "language": "Anglais",
-    "rarity": "Rare"
+    "rarity": "Rare",
+    "archived": true
   },
   {
     "id": "_k9T0PBwkpQ",
     "title": "【ASMR】深夜の図書館（司書ロールプレイ）📚",
     "language": "Japonais",
-    "rarity": "Rare"
+    "rarity": "Rare",
+    "archived": true,
+    "localThumbnail": true
   },
   {
     "id": "qkJfF9fIyjE",
     "title": "Bookshop of Wonders | ASMR Roleplay (magical, soft spoken)",
     "language": "Anglais",
     "rarity": "Légendaire",
-    "creator": "Moonlight Cottage ASMR"
+    "creator": "Moonlight Cottage ASMR",
+    "localThumbnail": true
   },
   {
     "id": "SHNtU3MK3W8",
     "title": "Tea Room of Enchantment | ASMR Fantasy Roleplay (magical, soft spoken)",
     "language": "Anglais",
     "rarity": "Légendaire",
-    "creator": "Moonlight Cottage ASMR"
+    "creator": "Moonlight Cottage ASMR",
+    "localThumbnail": true
+  },
+  {
+    "id": "MI4wUkSWrII",
+    "title": "[ASMR] Mommy Smothers You With Kisses 💋 [F4A] [Comfort] [Affectionate Whispers] [Sleep Aid]",
+    "creator": "Lovelylyly Audio",
+    "language": "Anglais",
+    "rarity": "Épique",
+    "localThumbnail": true
+  },
+  {
+    "id": "4HomxvuOhS4",
+    "title": "ASMR Mouth Sound and Kiss with Trigger words \"Youtube, Tingle, Love\"",
+    "creator": "ASMR PPOMO",
+    "language": "Anglais",
+    "rarity": "Épique",
+    "localThumbnail": true
+  },
+  {
+    "id": "ArLHIILEviU",
+    "title": "ASMR Moving Real Whisper with Korean Trigger Words",
+    "creator": "ASMR PPOMO",
+    "language": "Coréen",
+    "rarity": "Rare",
+    "localThumbnail": true
+  },
+  {
+    "id": "wMXMVosZ52c",
+    "title": "[ASMR] 両耳に息を吹く、吐息の音 Ear Blowing & Breathing [声なし-No Talking]",
+    "creator": "Hatomugi ASMR",
+    "language": "Sans paroles",
+    "rarity": "Rare",
+    "localThumbnail": true
+  },
+  {
+    "id": "ZSaPaCtZ1eo",
+    "title": "[囁き声-ASMR] 耳にハ〜って息を吹きかける音😴 [みんなが聞きたい音ランキング2021🎧第2位]",
+    "creator": "Hatomugi ASMR",
+    "language": "Japonais",
+    "rarity": "Épique",
+    "localThumbnail": true
+  },
+  {
+    "id": "5eoSqDcoAUk",
+    "title": "Lori ASMR 中文輕聲碎碎念助眠（超長放鬆） Whisper You to Sleep",
+    "creator": "Lori ASMR",
+    "language": "Chinois",
+    "rarity": "Rare",
+    "localThumbnail": true
+  },
+  {
+    "id": "vnI_A6SlWxQ",
+    "title": "Falling Asleep To Mommy's Kisses [F4A][Sleep Aid][Whispers][Soft Rain]",
+    "creator": "Mommy ASMR",
+    "language": "Anglais",
+    "rarity": "Épique",
+    "localThumbnail": true
+  },
+  {
+    "id": "eUYgGOrJ7Tw",
+    "title": "ASMR Kisses 💋 Lip Gloss Application & Wet Mouth Sounds (Extreme Tingles) | English ASMR",
+    "creator": "Soft Melody ASMR",
+    "language": "Anglais",
+    "rarity": "Épique",
+    "localThumbnail": true
+  },
+  {
+    "id": "FSzMHJaYGjg",
+    "title": "TongTong ASMR | Gentle Mouth Sounds for Sleep 😴 温柔口腔音 助眠放松 ~ 周童潼 - 2025-06-11",
+    "creator": "Zhong Wen ASMR",
+    "language": "Chinois",
+    "rarity": "Rare",
+    "localThumbnail": true
   }
 ]

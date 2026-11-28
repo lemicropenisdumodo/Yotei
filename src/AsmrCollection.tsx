@@ -1,7 +1,10 @@
 import videos from './roulette-videos.json'
 import {db, ErrorLine, result, useList} from './core'
 
-export const cover = (id:string) => 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'
+const localThumbnails=new Set(videos.filter(video=>video.localThumbnail).map(video=>video.id))
+export const cover = (id:string) => localThumbnails.has(id)
+  ? import.meta.env.BASE_URL+'roulette/'+id+'.webp'
+  : 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'
 
 export function Rarity({value}:{value:string}) {
   return <span className="asmrRarity" data-rarity={value}>{value}</span>
