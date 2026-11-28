@@ -7,8 +7,8 @@
 .fixedBoard .rouletteHeading strong{font-size:clamp(.94rem,3.9cqw,1.32rem)}
 .previewReel{display:grid;grid-template-columns:.8fr 1fr .8fr;align-items:center;gap:2%;min-height:0;max-width:540px;width:100%;align-self:center}
 [data-rarity="Rare"]{--rarity:#92ceff}
-[data-rarity="Épique"]{--rarity:#dab1ff}
-[data-rarity="Légendaire"]{--rarity:#ffda85}
+[data-rarity="Epic"]{--rarity:#dab1ff}
+[data-rarity="Golden"]{--rarity:#ffda85}
 .asmrRarity{color:var(--rarity);font-weight:750}
 .previewSide,.previewMystery{position:relative;isolation:isolate;display:grid;align-content:end;justify-items:center;overflow:hidden;border:1px solid color-mix(in srgb,var(--rarity),transparent 45%);border-radius:7px;background:#201c27}
 .previewSide{height:clamp(48px,14cqw,85px);font-size:clamp(.67rem,2.8cqw,.87rem)}

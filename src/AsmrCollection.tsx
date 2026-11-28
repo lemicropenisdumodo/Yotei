@@ -6,8 +6,14 @@ export const cover = (id:string) => localThumbnails.has(id)
   ? import.meta.env.BASE_URL+'roulette/'+id+'.webp'
   : 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'
 
+export function rarityName(value:string){
+  if(value==='Épique')return 'Epic'
+  if(value==='Légendaire')return 'Golden'
+  return value
+}
+
 export function Rarity({value}:{value:string}) {
-  return <span className="asmrRarity" data-rarity={value}>{value}</span>
+  return <span className="asmrRarity" data-rarity={rarityName(value)}>{rarityName(value)}</span>
 }
 
 export function AsmrCollection({id}:{id:string}) {

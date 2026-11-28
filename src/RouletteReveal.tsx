@@ -1,10 +1,11 @@
 import {useCallback,useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
 import {Play,SkipForward,Volume2,VolumeX,X} from 'lucide-react'
 import {cue,stageAt,type RevealAudio,type SoundSettings} from './legendaryScore'
+import {cover,rarityName} from './AsmrCollection'
 import './legendaryReveal.css'
 
-export type LegendaryPrize = {
-  video:{id:string;title:string;creator?:string}; anchor:DOMRect; startedAt:number
+export type RoulettePrize = {
+  video:{id:string;title:string;creator?:string;rarity:string}; startedAt:number
 }
 function ramp(t:number,from:number,to:number) {
   const x=Math.max(0,Math.min(1,(t-from)/(to-from)))
@@ -19,8 +20,8 @@ const particles=Array.from({length:18},(_,i)=>({
   '--delay':-(i*.37)+'s','--size':(2+i%3)+'px',
 } as CSSProperties))
 
-export function LegendaryReveal({prize,audio,sound,onMute,onExit}:{
-  prize:LegendaryPrize;audio:RevealAudio;sound:SoundSettings;onMute:()=>void;onExit:()=>void
+export function RouletteReveal({prize,audio,sound,onMute,onExit}:{
+  prize:RoulettePrize;audio:RevealAudio;sound:SoundSettings;onMute:()=>void;onExit:()=>void
 }) {
   const screen=useRef<HTMLDialogElement>(null)
   const [stage,setStage]=useState<keyof typeof cue>('locked')
@@ -76,28 +77,24 @@ export function LegendaryReveal({prize,audio,sound,onMute,onExit}:{
   const revealed=['video_reveal','result','completed'].includes(stage)
   const result=stage==='result'||stage==='completed'
   const title=['title_reveal','subtitle_reveal','climax'].includes(stage)
-  const rect=prize.anchor
-  const position={
-    '--origin-y':((rect.top+rect.height/2)/window.innerHeight*100)+'%',
-    '--card-width':rect.width+'px','--card-height':rect.height+'px',
-  } as CSSProperties
-  return <dialog className="legendScreen" data-stage={stage} style={position} ref={screen}
-    aria-label="Révélation légendaire" onCancel={e=>{e.preventDefault();if(stage==='completed')onExit();else finish()}}>
+  const tier=rarityName(prize.video.rarity)
+  return <dialog className="legendScreen" data-rarity={tier} data-stage={stage} ref={screen}
+    aria-label={'Révélation '+tier} onCancel={e=>{e.preventDefault();if(stage==='completed')onExit();else finish()}}>
     <div className="legendShade" aria-hidden="true"/>
     <div className="legendSky" aria-hidden="true"/>
     <div className="legendSwell" aria-hidden="true"/>
     <div className="legendWash" aria-hidden="true"/>
-    {title && <div className="legendTitles" aria-hidden="true"><b>GOLDEN ???</b>
+    {title && <div className="legendTitles" aria-hidden="true"><b>{tier.toUpperCase()} ???</b>
       {stage!=='title_reveal' && <span>??? ASMR</span>}</div>}
     {!burst && <div className="legendOrigin" aria-hidden="true">
       <div className="legendDust">{particles.map((style,i)=><i key={i} style={style}/>)}</div>
-      <div className="legendMoving"><div className="legendMystery"><b>?</b><small>Légendaire</small></div></div>
+      <div className="legendMoving"><div className="legendMystery"><b>?</b><small>{tier}</small></div></div>
       <i className="legendPin"/>
     </div>}
     {revealed && <div className="legendResult" data-caption={result}>
-      <div className="legendPoster"><img alt="Miniature de la vidéo légendaire" src={import.meta.env.BASE_URL+'roulette/'+prize.video.id+'.webp'}/></div>
+      <div className="legendPoster"><img alt="Miniature de la vidéo découverte" src={cover(prize.video.id)}/></div>
       <div className="legendCaption" aria-hidden={!result} inert={!result} aria-live="polite">
-        <small>Légendaire</small><h2>{prize.video.title}</h2><p>{prize.video.creator}</p>
+        <small>{tier}</small><h2>{prize.video.title}</h2><p>{prize.video.creator}</p>
         <a ref={watch} href={'https://www.youtube.com/watch?v='+prize.video.id} target="_blank" rel="noopener noreferrer"><Play size={17} fill="currentColor"/> Voir la vidéo</a>
       </div>
     </div>}
