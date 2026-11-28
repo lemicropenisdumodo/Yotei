@@ -11,6 +11,7 @@ const peer = {
   username: 'Camille',
 }
 let balance=555,gameVersion=0,latestVideo=null
+let nextVideo='_k9T0PBwkpQ',spins=0
 const gallery={owned:[],prices:{stars:350,clouds:600,waves:1000,mesh:1500,blossoms:2200},character:'plain',clicker:'plain'}
 const streams=new Map()
 let companion
@@ -99,7 +100,7 @@ try {
       const {action,taps,request_id}=route.request().postDataJSON()
       if(action==='tap'){ balance+=taps-(streams.get(request_id)||0);streams.set(request_id,taps);gameVersion++ }
       if(action==='spin'){if(balance<250)return route.fulfill({status:400,json:{message:'Solde insuffisant'}})
-        balance-=250;latestVideo='_k9T0PBwkpQ';gameVersion++}
+        balance-=250;latestVideo=nextVideo;spins++;gameVersion++}
       return route.fulfill({json:{points:balance,version:gameVersion,video:latestVideo,price:250,gallery}})
     }
     if (url.pathname.endsWith('/rpc/companion_care')) {
@@ -341,6 +342,42 @@ try {
   await roulette.getByRole('link',{name:'Voir la vidéo'}).waitFor()
   assert.equal(balance,0)
   await roulette.getByRole('button',{name:'Fermer la roulette'}).click()
+  // Force a legendary outcome only in this test wallet, then exercise the real reel.
+  balance=500;gameVersion++;nextVideo='qkJfF9fIyjE'
+  await page.reload()
+  await home.getByRole('button',{name:/Roulette ASMR/}).click()
+  await roulette.getByRole('button',{name:/Tourner/}).click()
+  const reveal=page.getByRole('dialog',{name:'Révélation légendaire'})
+  await reveal.waitFor()
+  assert.equal(await reveal.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)')
+  assert.equal(await reveal.locator('img').count(),0)
+  const stages=await reveal.evaluate(el=>new Promise(resolve=>{
+    const start=performance.now(), seen=[el.dataset.stage]
+    const observer=new MutationObserver(()=>{
+      seen.push(el.dataset.stage)
+      if(el.dataset.stage==='completed'){observer.disconnect();resolve({seen,elapsed:performance.now()-start})}
+    })
+    observer.observe(el,{attributes:true,attributeFilter:['data-stage']})
+  }))
+  assert.deepEqual(stages.seen,['locked','darkening','charging','golden_light','title_reveal','subtitle_reveal','climax','golden_burst','video_reveal','result','completed'])
+  assert.ok(stages.elapsed>5950 && stages.elapsed<6800,'Durée observée '+stages.elapsed)
+  await reveal.getByText('Moonlight Cottage ASMR',{exact:true}).waitFor()
+  assert.equal(await reveal.getByRole('link',{name:'Voir la vidéo'}).getAttribute('href'),'https://www.youtube.com/watch?v='+nextVideo)
+  assert.ok(await reveal.locator('img').evaluate(img=>img.naturalWidth>0))
+  assert.equal(spins,2)
+  await reveal.getByRole('button',{name:'Fermer',exact:true}).click()
+  await page.setViewportSize({width:1280,height:720})
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await roulette.getByRole('button',{name:/Tourner/}).click()
+  await reveal.getByRole('button',{name:'Passer'}).click()
+  await reveal.locator('.legendCaption a').waitFor()
+  assert.equal(await reveal.getAttribute('data-stage'),'completed')
+  assert.equal(spins,3)
+  assert.equal(balance,0)
+  await reveal.getByRole('button',{name:'Fermer',exact:true}).click()
+  await roulette.getByRole('button',{name:'Fermer la roulette'}).click()
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.setViewportSize(originalViewport)
   const close = () => page.getByRole('button', { name: 'Fermer et revenir à l’accueil' }).click()
   const widgets=home.locator('section')
   const rects=()=>widgets.evaluateAll(els=>Object.fromEntries(els.map(e=>[e.dataset.widget,[e.offsetWidth,e.offsetHeight]])))

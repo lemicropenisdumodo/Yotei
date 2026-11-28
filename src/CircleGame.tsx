@@ -1,5 +1,7 @@
-import {useCallback,useEffect,useRef,useState,type CSSProperties} from 'react'
-import {CirclePlay,Heart,Dices,X} from 'lucide-react'
+import {LegendaryReveal,type LegendaryPrize} from './LegendaryReveal'
+import {loadSound,openRevealAudio,type RevealAudio,type SoundSettings} from './legendaryScore'
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
+import {CirclePlay,Heart,Dices,X,Volume2,VolumeX} from 'lucide-react'
 import {db,message} from './core'
 import {Rarity,cover} from './AsmrCollection'
 import videos from './roulette-videos.json'
@@ -100,30 +102,81 @@ export function RouletteShortcut({points,open}:{points:number;open:()=>void}){
   </button>
 }
 export function Roulette({game,close}:{game:Game;close:()=>void}){
-  const dialog=useRef<HTMLDialogElement>(null),lock=useRef(false),timer=useRef(0)
-  const [cards,setCards]=useState(shuffle),[run,setRun]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('')
+  const dialog=useRef<HTMLDialogElement>(null), track=useRef<HTMLDivElement>(null)
+  const lock=useRef(false), audio=useRef<RevealAudio>(null)
+  const [cards,setCards]=useState(shuffle),[busy,setBusy]=useState(false),[error,setError]=useState('')
+  const [spin,setSpin]=useState<{won:Video;index:number}|null>(null)
+  const [prize,setPrize]=useState<LegendaryPrize|null>(null)
+  const [sound,setSound]=useState(loadSound)
   const price=game.wallet?.price
   const winner=videos.find(v=>v.id===game.wallet?.video)
-  useEffect(()=>{dialog.current?.showModal();return ()=>clearTimeout(timer.current)},[])
+  useEffect(()=>{dialog.current?.showModal();return ()=>{audio.current?.close()}},[])
+  function changeSound(next:SoundSettings){
+    setSound(next);audio.current?.volume(next)
+    try{localStorage.setItem('yotei-roulette-audio',JSON.stringify(next))}catch{/* Session settings still apply. */}
+  }
+  useLayoutEffect(()=>{
+    if(!spin||!track.current)return
+    const reel=track.current
+    const selected=reel.children[spin.index] as HTMLElement
+    const stop='translateX('+(-selected.offsetLeft-selected.offsetWidth/2)+'px)'
+    reel.style.transform=stop
+    const motion=matchMedia('(prefers-reduced-motion: reduce)')
+    const roll=reel.animate([{transform:'translateX(-90px)'},{transform:stop}],{
+      duration:motion.matches?0:2450,easing:'cubic-bezier(.12,.64,.2,1)',
+    })
+    const reduce=()=>{if(motion.matches)roll.finish()}
+    motion.addEventListener('change',reduce)
+    let active=true
+    void roll.finished.then(()=>{
+      if(!active)return
+      if(spin.won.rarity==='Légendaire'){
+        setPrize({video:spin.won,anchor:selected.getBoundingClientRect(),startedAt:performance.now()})
+      }else{
+        lock.current=false;setBusy(false);audio.current?.close();audio.current=null
+      }
+    },()=>{})
+    return ()=>{active=false;motion.removeEventListener('change',reduce);roll.cancel()}
+  },[spin])
   async function draw(){
     if(lock.current)return
     lock.current=true;setBusy(true);setError('')
+    audio.current=openRevealAudio(sound)
     try{
       const id=await game.spin(),won=videos.find(v=>v.id===id)
+      if(!dialog.current?.open)return
       if(!won)throw Error('Recharge Yotei pour afficher cette nouvelle vidéo.')
-      setCards([...shuffle().slice(0,12),won,...shuffle().slice(0,2)]);setRun(n=>n+1)
-      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-      timer.current=window.setTimeout(()=>{lock.current=false;setBusy(false)},reduced?0:2500)
-    }catch(e){lock.current=false;setBusy(false);setError(message(e))}
+      const neighbors=shuffle().filter(v=>v.id!==won.id)
+      const before=neighbors.slice(0,12)
+      setCards([...before,won,...neighbors.slice(12,14)])
+      setSpin({won,index:before.length})
+    }catch(e){lock.current=false;setBusy(false);setError(message(e));audio.current?.close();audio.current=null}
   }
-  function card(v:Video,i:number){return <div className="videoCard" key={i}><img src={cover(v.id)} alt=""/><small><Rarity value={v.rarity}/> · {v.language}</small><strong>{v.title}</strong></div>}
-  return <dialog className="rouletteDialog" ref={dialog} onClose={close} aria-label="Roulette ASMR">
+  function card(v:Video,i:number){
+    if(busy && spin?.index===i && v.rarity==='Légendaire'){
+      return <div key={i} className="videoCard legendMystery"><b>?</b><small>Légendaire</small></div>
+    }
+    const local=v.creator || previewSides.some(side=>side.id===v.id)
+    const src=local ? import.meta.env.BASE_URL+'roulette/'+v.id+'.webp' : cover(v.id)
+    return <div className="videoCard" key={i}><div className="reelCover"><img key={src} src={src} alt="" onError={e=>{e.currentTarget.hidden=true}}/></div><small><Rarity value={v.rarity}/> · {v.language}</small><strong>{v.title}</strong></div>
+  }
+  return <dialog className="rouletteDialog" ref={dialog} onClose={e=>{if(e.target===e.currentTarget)close()}} aria-label="Roulette ASMR">
     <header><h2>Roulette ASMR</h2><button aria-label="Fermer la roulette" onClick={()=>dialog.current?.close()}><X/></button></header>
-    <div className="reel"><div key={run} className={'reelTrack'+(run?' spinning':'')} style={{'--stop':'-2346px'} as CSSProperties}>{cards.map(card)}</div><i/></div>
+    <div className="reel"><div ref={track} className="reelTrack">{cards.map(card)}</div><i/></div>
     <details className="rarityGuide"><summary>Comment fonctionne la rareté ?</summary><p>Rare pour une scène du quotidien, Épique pour une séance qui combine plusieurs soins ou sons, Légendaire pour un univers fantastique ou un duo de voix. Chaque vidéo garde sa rareté.</p><p>Parmi les vidéos restantes, une carte Rare a six fois et une Épique trois fois le poids d’une Légendaire. Tu découvres toute la sélection avant de retrouver des doublons.</p></details>
+    <div className="rouletteSound">
+      <button aria-label={sound.muted?'Activer le son de la révélation':'Couper le son de la révélation'} onClick={()=>changeSound({...sound,muted:!sound.muted})}>
+        {sound.muted?<VolumeX size={17}/>:<Volume2 size={17}/>}
+      </button>
+      <input type="range" aria-label="Volume de la révélation" min="0" max="1" step=".05" value={sound.volume}
+        onChange={e=>changeSound({...sound,volume:Number(e.target.value)})}/>
+    </div>
     <div className="drawControls"><Hearts amount={game.points}/><button className="primary" disabled={price===undefined||busy||game.points<price} onClick={draw}><Dices size={18}/> {busy?'Tirage…':<>Tourner{price!==undefined&&<> · <Hearts amount={price}/></>}</>}</button></div>
     {price!==undefined&&game.points<price&&<p>Gagne encore <Hearts amount={price-game.points}/> dans le clicker.</p>}
     {(error||game.error)&&<p role="alert">{error||game.error} <button onClick={game.refresh}>Actualiser</button></p>}
     {!busy&&winner&&<div className="rouletteWin" aria-live="polite"><small>Ton tirage · {winner.language} · <Rarity value={winner.rarity}/></small><h3>{winner.title}</h3><a href={'https://www.youtube.com/watch?v='+winner.id} target="_blank" rel="noopener noreferrer"><CirclePlay size={18}/> Voir la vidéo</a></div>}
+    {prize && <LegendaryReveal prize={prize} audio={audio.current} sound={sound}
+      onMute={()=>changeSound({...sound,muted:!sound.muted})}
+      onExit={()=>{setPrize(null);audio.current=null;lock.current=false;setBusy(false)}}/>}
   </dialog>
 }
