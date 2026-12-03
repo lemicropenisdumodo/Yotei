@@ -338,11 +338,18 @@ try {
   }
   await home.getByRole('button',{name:/Roulette ASMR/}).click()
   const roulette=page.getByRole('dialog',{name:'Roulette ASMR'})
+  assert.equal(await roulette.locator('.reelTrack').evaluate(el=>getComputedStyle(el).flexDirection),'column')
+  assert.equal(await roulette.locator('.reel img').count(),0)
+  await roulette.getByRole('button',{name:'Réglages de la roulette'}).click()
+  await roulette.getByRole('slider',{name:'Volume de la révélation'}).waitFor()
+  await roulette.getByRole('button',{name:'Réglages de la roulette'}).click()
   await roulette.getByRole('button',{name:/Tourner/}).click()
   const rare=page.getByRole('dialog',{name:'Révélation Rare'})
   await rare.getByText('RARE ???',{exact:true}).waitFor()
   await rare.getByRole('link',{name:'Voir la vidéo'}).waitFor()
   await rare.getByRole('button',{name:'Fermer',exact:true}).click()
+  await roulette.getByRole('button',{name:'Dernier tirage'}).click()
+  await roulette.locator('#lastSpin a').waitFor()
   assert.equal(balance,0)
   await roulette.getByRole('button',{name:'Fermer la roulette'}).click()
   // Force a legendary outcome only in this test wallet, then exercise the real reel.

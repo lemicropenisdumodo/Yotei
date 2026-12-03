@@ -24,21 +24,28 @@
 .asmrCollection img{width:clamp(64px,20%,110px);aspect-ratio:16/9;object-fit:cover;border-radius:6px}
 .asmrCollection a>span{min-width:0}.asmrCollection strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .asmrCollection .asmrRarity{background:#201c27;border-radius:4px;padding:2px 6px;font-size:.78rem}
-.rouletteDialog{width:min(94vw,560px);background:#201d28;color:#fff;border:1px solid #48424f;padding:18px;border-radius:20px}
-.rouletteDialog::backdrop{background:#08070cbd}
-.rouletteDialog header,.drawControls,.drawControls span,.drawControls button,.rouletteWin a{display:flex;align-items:center;gap:8px}
-.rouletteDialog header,.drawControls{justify-content:space-between}
-.rouletteDialog h2{margin:0}.rouletteDialog header button{display:grid;place-items:center}
-.reel{position:relative;height:182px;margin:18px 0;overflow:hidden;background:#15131b;border-radius:12px}
-.reelTrack{position:absolute;top:8px;left:50%;display:flex;gap:8px;transform:translateX(-90px)}
-.reel i{position:absolute;left:50%;top:0;border:8px solid transparent;border-top-color:#ffdda0;transform:translateX(-50%)}
-.videoCard{flex:0 0 180px;overflow:hidden;background:#37313f;border-radius:8px}
-.reelCover{height:92px;background:radial-gradient(ellipse at 35% 90%,#655368,#302b3a 80%)}
-.reelCover img[hidden]{display:none}
-.videoCard img{display:block;width:100%;height:92px;object-fit:cover}
-.videoCard strong,.videoCard small{display:block;margin:4px 8px}
-.videoCard strong{font-size:.85rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rouletteWin{margin-top:12px;border-top:1px solid #51465a;padding-top:12px}.rouletteWin h3{margin:.4rem 0}.rouletteWin a{color:#f4d5ff}
+.rouletteDialog{width:min(calc(100vw - 24px),480px);max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:1px solid #44404b;border-radius:20px;background:#1a181f;color:#f7f5fa}
+.rouletteDialog::backdrop{background:#08070cc9}
+.rouletteDialog .lobbyHeader,.lobbyHeader>div,.drawControls,.drawControls button{display:flex;align-items:center}
+.rouletteDialog .lobbyHeader,.drawControls{justify-content:space-between;gap:8px}
+.rouletteDialog .lobbyHeader{margin-bottom:12px}
+.lobbyHeader h2{margin:0;font:700 clamp(1.15rem,4.7vw,1.55rem)/1.2 'Space Grotesk Variable',sans-serif;letter-spacing:-.04em}
+.lobbyHeader>div{gap:2px}
+.rouletteDialog .lobbyHeader button{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:0;background:transparent;color:#cac4d1}
+.rouletteDialog .lobbyHeader button[aria-expanded=true],.rouletteDialog .lobbyHeader button:hover{background:#36313e;color:#fff}
+.rouletteDialog .reel{position:relative;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse at center,#282430,#100f14 82%)}
+.rouletteDialog[data-drawing=false] .reel{height:clamp(170px,35dvh,310px);--origin-y:50%;--card-width:min(54vw,228px);--cell-h:clamp(72px,12dvh,102px);--card-height:var(--cell-h);--slot-gap:12px;--pitch:calc(var(--cell-h) + var(--slot-gap))}
+.rouletteDialog[data-drawing=false] .reel:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#13111780,transparent 23% 77%,#13111780)}
+.drawControls{margin-top:14px}
+.lobbyBalance{display:grid;gap:2px;justify-items:start}.lobbyBalance>small{font-size:.76rem;color:#c6c1cb}
+.rouletteDialog .drawControls button{gap:9px;justify-content:center;min-height:45px;padding:8px 17px;border-radius:13px;font-weight:750}
+.drawControls button .hearts{border-left:1px solid currentColor;padding-left:9px}
+.rouletteDialog .spinShortfall{display:block;color:#bdb7c7;font-size:.78rem;text-align:right;margin-top:8px}
+.rouletteDialog .lobbyPanel{background:#222028;padding:15px;border-radius:14px}
+.lobbyPanel h3{margin:0 0 12px;font-size:1rem}
+.lastSpinLink{display:flex;color:inherit;text-decoration:none;align-items:center;gap:10px}
+.lastSpinLink img{width:26%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.lastSpinLink strong{display:-webkit-box;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;font-size:.9rem}.lastSpinLink svg{flex:none}
 .clickScore{text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
 .petStage .tapPoint{position:absolute;top:14%;right:20%;color:white;pointer-events:none;text-shadow:0 1px 5px black}
 @media(prefers-reduced-motion:no-preference){

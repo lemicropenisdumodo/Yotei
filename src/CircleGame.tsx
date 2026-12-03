@@ -1,7 +1,7 @@
 import {RouletteReveal,type RoulettePrize} from './RouletteReveal'
 import {loadSound,openRevealAudio,type RevealAudio,type SoundSettings} from './legendaryScore'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {CirclePlay,Heart,Dices,X,Volume2,VolumeX} from 'lucide-react'
+import {Heart,Dices,X,Volume2,VolumeX,SlidersHorizontal,History,ExternalLink} from 'lucide-react'
 import {db,message} from './core'
 import {Rarity,cover,rarityName} from './AsmrCollection'
 import videos from './roulette-videos.json'
@@ -109,6 +109,7 @@ export function Roulette({game,close}:{game:Game;close:()=>void}){
   const [spin,setSpin]=useState<{won:Video;index:number}|null>(null)
   const [prize,setPrize]=useState<RoulettePrize|null>(null)
   const [sound,setSound]=useState(loadSound)
+  const [panel,setPanel]=useState<'settings'|'last'|null>(null)
   const price=game.wallet?.price
   const winner=videos.find(v=>v.id===game.wallet?.video)
   function leaveScreen(){
@@ -144,7 +145,7 @@ export function Roulette({game,close}:{game:Game;close:()=>void}){
   },[spin,cards])
   async function draw(){
     if(lock.current)return
-    lock.current=true;setBusy(true);setError('')
+    lock.current=true;setPanel(null);setBusy(true);setError('')
     if(document.fullscreenEnabled && !document.fullscreenElement){
       immersive.current=true
       void document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{
@@ -159,36 +160,48 @@ export function Roulette({game,close}:{game:Game;close:()=>void}){
       if(!won)throw Error('Recharge Yotei pour afficher cette nouvelle vidéo.')
       const neighbors=shuffle().filter(v=>v.id!==won.id)
       const before=neighbors.slice(0,4)
-      setCards([...before,won,...neighbors.slice(4)])
+      setCards([...before,won,...neighbors.slice(4),...cards.slice(2,7)])
       setSpin({won,index:before.length})
     }catch(e){leaveScreen();lock.current=false;setBusy(false);setError(message(e));audio.current?.close();audio.current=null}
   }
-  function card(v:Video,i:number){
-    if(busy){
-      return <div className="reelSlot" key={i} data-rarity={rarityName(v.rarity)} data-selected={spin?.index===i}>
+  const shortfall=price===undefined ? 0 : Math.max(0,price-game.points)
+  return <dialog className="rouletteDialog" data-drawing={busy} ref={dialog} onClose={e=>{if(e.target===e.currentTarget)close()}} aria-label="Roulette ASMR">
+    <header className="lobbyHeader"><h2>Roulette ASMR</h2><div>
+      {winner && <button aria-label="Dernier tirage" aria-controls="lastSpin" aria-expanded={panel==='last'} onClick={()=>setPanel(panel==='last'?null:'last')}><History size={19}/></button>}
+      <button aria-label="Réglages de la roulette" aria-controls="spinSettings" aria-expanded={panel==='settings'} onClick={()=>setPanel(panel==='settings'?null:'settings')}><SlidersHorizontal size={18}/></button>
+      <button aria-label="Fermer la roulette" onClick={()=>dialog.current?.close()}><X size={20}/></button>
+    </div></header>
+    <div className="reel" hidden={!!panel} aria-hidden="true"><div ref={track} className="reelTrack">{cards.map((v,i)=>
+      <div className="reelSlot" key={i} data-rarity={rarityName(v.rarity)} data-selected={i===(spin?.index??4)}>
         <b>?</b><small>{rarityName(v.rarity)}</small>
       </div>
-    }
-    const src=cover(v.id)
-    return <div className="videoCard" key={i}><div className="reelCover"><img key={src} src={src} alt="" onError={e=>{e.currentTarget.hidden=true}}/></div><small><Rarity value={v.rarity}/> · {v.language}</small><strong>{v.title}</strong></div>
-  }
-  return <dialog className="rouletteDialog" data-drawing={busy} ref={dialog} onClose={e=>{if(e.target===e.currentTarget)close()}} aria-label="Roulette ASMR">
-    <header><h2>Roulette ASMR</h2><button aria-label="Fermer la roulette" onClick={()=>dialog.current?.close()}><X/></button></header>
-    <div className="reel"><div ref={track} className="reelTrack">{cards.map(card)}</div><i/></div>
-    <details className="rarityGuide"><summary>Comment fonctionne la rareté ?</summary><p>Rare pour une scène du quotidien, Epic pour une séance qui combine plusieurs soins ou sons, Golden pour un univers fantastique ou un duo de voix. Chaque vidéo garde sa rareté.</p><p>Parmi les vidéos restantes, une carte Rare a six fois et une Epic trois fois le poids d’une Golden. Tu découvres toute la sélection avant de retrouver des doublons.</p></details>
-    <div className="rouletteSound">
-      <button aria-label={sound.muted?'Activer le son de la révélation':'Couper le son de la révélation'} onClick={()=>changeSound({...sound,muted:!sound.muted})}>
-        {sound.muted?<VolumeX size={17}/>:<Volume2 size={17}/>}
+    )}</div><i/></div>
+    {panel==='settings' && <section id="spinSettings" className="lobbyPanel">
+      <h3>Son de la révélation</h3>
+      <div className="rouletteSound">
+        <button aria-label={sound.muted?'Activer le son de la révélation':'Couper le son de la révélation'} onClick={()=>changeSound({...sound,muted:!sound.muted})}>
+          {sound.muted?<VolumeX size={18}/>:<Volume2 size={18}/>}
+        </button>
+        <input type="range" aria-label="Volume de la révélation" min="0" max="1" step=".05" value={sound.volume}
+          onChange={e=>changeSound({...sound,volume:Number(e.target.value)})}/>
+      </div>
+      <details className="rarityGuide"><summary>Chances de tirage</summary><p>Par vidéo restante, les poids sont de 6 pour Rare, 3 pour Epic et 1 pour Golden. Chaque vidéo sort une fois avant le prochain cycle.</p></details>
+    </section>}
+    {panel==='last' && winner && <section id="lastSpin" className="lobbyPanel">
+      <h3>Dernier tirage</h3><a className="lastSpinLink" href={'https://www.youtube.com/watch?v='+winner.id} target="_blank" rel="noopener noreferrer">
+        <img src={cover(winner.id)} alt=""/><span><Rarity value={winner.rarity}/><strong>{winner.title}</strong></span><ExternalLink size={16}/>
+      </a>
+    </section>}
+    <footer className="drawControls">
+      <div className="lobbyBalance"><small>Solde</small><Hearts amount={game.points}/></div>
+      <button className="primary" disabled={price===undefined||busy||shortfall>0} onClick={draw}>
+        <Dices size={17}/> {busy?'Tirage…':'Tourner'}{price!==undefined && <Hearts amount={price}/>}
       </button>
-      <input type="range" aria-label="Volume de la révélation" min="0" max="1" step=".05" value={sound.volume}
-        onChange={e=>changeSound({...sound,volume:Number(e.target.value)})}/>
-    </div>
-    <div className="drawControls"><Hearts amount={game.points}/><button className="primary" disabled={price===undefined||busy||game.points<price} onClick={draw}><Dices size={18}/> {busy?'Tirage…':<>Tourner{price!==undefined&&<> · <Hearts amount={price}/></>}</>}</button></div>
-    {price!==undefined&&game.points<price&&<p>Gagne encore <Hearts amount={price-game.points}/> dans le clicker.</p>}
+    </footer>
+    {shortfall>0 && <small className="spinShortfall">Encore {shortfall} {shortfall===1?'cœur':'cœurs'} à gagner dans le clicker</small>}
     {(error||game.error)&&<p role="alert">{error||game.error} <button onClick={game.refresh}>Actualiser</button></p>}
-    {!busy&&winner&&<div className="rouletteWin" aria-live="polite"><small>Ton tirage · {winner.language} · <Rarity value={winner.rarity}/></small><h3>{winner.title}</h3><a href={'https://www.youtube.com/watch?v='+winner.id} target="_blank" rel="noopener noreferrer"><CirclePlay size={18}/> Voir la vidéo</a></div>}
     {prize && <RouletteReveal prize={prize} audio={audio.current} sound={sound}
       onMute={()=>changeSound({...sound,muted:!sound.muted})}
-      onExit={()=>{setPrize(null);setSpin(null);track.current?.style.removeProperty('transform');audio.current=null;lock.current=false;setBusy(false)}}/>}
+      onExit={()=>{leaveScreen();setPrize(null);setSpin(null);track.current?.style.removeProperty('transform');audio.current=null;lock.current=false;setBusy(false)}}/>}
   </dialog>
 }

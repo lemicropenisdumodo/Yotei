@@ -1,6 +1,6 @@
 /* The lobby stays compact. During a draw the modal itself is the opaque stage;
    the transparent effects layer only looks through to this vertical strip. */
-.rouletteDialog[data-drawing=true],.legendScreen{
+.rouletteDialog,.legendScreen{
   --origin-y:52%;--card-width:min(59vw,440px,76dvh);--card-height:clamp(62px,17dvh,150px);
   --cell-h:var(--card-height);--slot-gap:clamp(12px,2.2dvh,24px);--pitch:calc(var(--cell-h) + var(--slot-gap))
 }
@@ -11,12 +11,12 @@ dialog.rouletteDialog[data-drawing=true][open]{position:fixed;inset:0;width:100%
 .rouletteDialog[data-drawing=true]::backdrop{background:#100f14}
 .rouletteDialog[data-drawing=true]>:not(.reel,.legendScreen){display:none}
 .rouletteDialog[data-drawing=true] .reel{position:absolute;inset:0;height:auto;margin:0;border-radius:0;background:radial-gradient(ellipse at center,#211f2b,#100f14 74%)}
-.rouletteDialog[data-drawing=true] .reelTrack{left:0;right:0;top:var(--origin-y);align-items:center;flex-direction:column;gap:var(--slot-gap);transform:translateY(calc(-4 * var(--pitch) - .5 * var(--cell-h)))}
+.rouletteDialog .reelTrack{position:absolute;display:flex;left:0;right:0;top:var(--origin-y);align-items:center;flex-direction:column;gap:var(--slot-gap);transform:translateY(calc(-4 * var(--pitch) - .5 * var(--cell-h)))}
 .reelSlot{display:grid;align-content:center;justify-items:center;flex:none;gap:3px;height:var(--cell-h);width:var(--card-width);border-radius:12px;border:2px solid var(--light);background:radial-gradient(ellipse at top,var(--tint),var(--ink) 75%);color:var(--cream)}
 .reelSlot b,.legendMystery b{font:800 clamp(1.85rem,6.5dvh,3.6rem)/1 'Space Grotesk Variable',sans-serif}
 .reelSlot small,.legendMystery small{font-weight:750;text-transform:uppercase;letter-spacing:.07em}
 .reelSlot:not([data-selected=true]){width:calc(var(--card-width) * .82);opacity:.45;transform:scaleY(.82);background:#312f3c;border-color:#625e72;color:#c8c4d0}
-.rouletteDialog[data-drawing=true] .reel i{top:calc(var(--origin-y) - var(--card-height)/2 - 8px);border-top-color:#fff}
+.rouletteDialog .reel i{position:absolute;left:50%;transform:translateX(-50%);border:8px solid transparent;top:calc(var(--origin-y) - var(--card-height)/2 - 8px);border-top-color:#fff}
 .rouletteDialog dialog.legendScreen[open]{position:fixed;inset:0;margin:0;padding:0;border:0;border-radius:0;width:100%;max-width:none;height:100dvh;max-height:none;overflow:hidden;isolation:isolate;background:transparent;color:var(--cream);box-shadow:none;--wash:0;--charge:0;--pulse:0;--swell:0;--sky:0;--shade:0}
 .legendScreen::backdrop{background:transparent}
 .legendShade,.legendSky,.legendWash,.legendSwell{position:absolute;inset:0;pointer-events:none}
